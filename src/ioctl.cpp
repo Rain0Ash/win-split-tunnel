@@ -4,6 +4,7 @@
 #include "ipaddr.h"
 #include "firewall/firewall.h"
 #include "defs/config.h"
+#include "defs/ioctl.h"
 #include "defs/process.h"
 #include "defs/queryprocess.h"
 #include "validation.h"
@@ -31,6 +32,7 @@ enum class MIN_REQUEST_SIZE
 	REGISTER_IP_ADDRESSES = sizeof(ST_IP_ADDRESSES),
 	GET_IP_ADDRESSES = sizeof(ST_IP_ADDRESSES),
 	GET_STATE = sizeof(SIZE_T),
+	GET_BUILD_INFO = sizeof(ST_BUILD_INFO),
     QUERY_PROCESS = sizeof(ST_QUERY_PROCESS),
     QUERY_PROCESS_RESPONSE = sizeof(ST_QUERY_PROCESS_RESPONSE),
 };
@@ -1547,6 +1549,43 @@ GetStateComplete
     *(SIZE_T*)buffer = context->DriverState.State;
 
     WdfRequestCompleteWithInformation(Request, STATUS_SUCCESS, sizeof(SIZE_T));
+}
+
+void
+GetBuildInfoComplete
+(
+    WDFREQUEST Request
+)
+{
+    PVOID buffer;
+
+    auto status = WdfRequestRetrieveOutputBuffer
+    (
+        Request,
+        (size_t)MIN_REQUEST_SIZE::GET_BUILD_INFO,
+        &buffer,
+        NULL
+    );
+
+    if (!NT_SUCCESS(status))
+    {
+        WdfRequestComplete(Request, status);
+
+        return;
+    }
+
+    const ST_BUILD_INFO buildInfo =
+    {
+        sizeof(ST_BUILD_INFO),
+        ST_DRIVER_VERSION_PACKED,
+        (ULONG)IOCTL_ST_INITIALIZE,
+        0,
+        ST_DRIVER_BUILD_ID
+    };
+
+    RtlCopyMemory(buffer, &buildInfo, sizeof(buildInfo));
+
+    WdfRequestCompleteWithInformation(Request, STATUS_SUCCESS, sizeof(buildInfo));
 }
 
 //

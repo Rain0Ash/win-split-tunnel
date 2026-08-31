@@ -83,6 +83,12 @@ GetStateComplete
 );
 
 void
+GetBuildInfoComplete
+(
+    WDFREQUEST Request
+);
+
+void
 QueryProcessComplete
 (
     WDFDEVICE Device,

@@ -53,3 +53,41 @@
 //
 #define IOCTL_ST_RESET \
 	CTL_CODE(ST_DEVICE_TYPE, 11, METHOD_NEITHER, FILE_ANY_ACCESS)
+
+//
+// IOCTL_ST_GET_BUILD_INFO:
+//
+// Return immutable build and ABI identity. Valid in every driver state.
+// Output: ST_BUILD_INFO.
+//
+#define IOCTL_ST_GET_BUILD_INFO \
+	CTL_CODE(ST_DEVICE_TYPE, 12, METHOD_BUFFERED, FILE_ANY_ACCESS)
+
+//
+// ST_DRIVER_VERSION_PACKED:
+//
+// Packed driver version, currently 1.3.0.0.
+//
+#define ST_DRIVER_VERSION_PACKED 0x01030000UL
+
+//
+// ST_DRIVER_BUILD_ID:
+//
+// Reserved for future use (e.g. build stamping). Always zero today.
+//
+#define ST_DRIVER_BUILD_ID \
+	{ 0x00000000, 0x0000, 0x0000, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } }
+
+typedef struct tag_ST_BUILD_INFO
+{
+	ULONG Size;
+	ULONG DriverVersion;
+	ULONG InitializeIoctl;
+	ULONG Reserved;
+	GUID BuildId;
+}
+ST_BUILD_INFO;
+
+#ifdef __cplusplus
+static_assert(sizeof(ST_BUILD_INFO) == 32, "ST_BUILD_INFO ABI size changed");
+#endif

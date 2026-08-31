@@ -441,9 +441,16 @@ StEvtIoDeviceControl
     auto context = DeviceGetSplitTunnelContext(device);
 
     //
-    // Querying the current driver state is always a valid operation, regardless of state.
-    // This is safe to service inline because it doesn't acquire any locks.
+    // Read-only identity/state queries are valid regardless of driver state.
+    // They are safe to service inline because they don't acquire any locks.
     //
+
+    if (IoControlCode == IOCTL_ST_GET_BUILD_INFO)
+    {
+        ioctl::GetBuildInfoComplete(Request);
+
+        return;
+    }
 
     if (IoControlCode == IOCTL_ST_GET_STATE)
     {
